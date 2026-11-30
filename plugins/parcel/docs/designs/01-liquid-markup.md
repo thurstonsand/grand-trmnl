@@ -40,17 +40,17 @@ The polling strategy delivers the Parcel API response directly as merge variable
 
 Rendered in Liquid via `{% case %}`:
 
-| Code | Label | Notes |
-| ------ | ------- | ------- |
-| 0 | Delivered | |
-| 1 | Frozen | Stale, unlikely to update |
-| 2 | In Transit | |
-| 3 | Pickup | Awaiting recipient pickup |
-| 4 | Out for Delivery | |
-| 5 | Not Found | |
-| 6 | Failed Attempt | |
-| 7 | Exception | Needs attention |
-| 8 | Info Received | Not yet physically with carrier |
+| Code | Label            | Notes                           |
+| ---- | ---------------- | ------------------------------- |
+| 0    | Delivered        |                                 |
+| 1    | Frozen           | Stale, unlikely to update       |
+| 2    | In Transit       |                                 |
+| 3    | Pickup           | Awaiting recipient pickup       |
+| 4    | Out for Delivery |                                 |
+| 5    | Not Found        |                                 |
+| 6    | Failed Attempt   |                                 |
+| 7    | Exception        | Needs attention                 |
+| 8    | Info Received    | Not yet physically with carrier |
 
 ## Design Decisions
 
@@ -64,12 +64,12 @@ Reusable components defined once, included by all views:
 
 ### View-specific layouts
 
-| View | Dimensions | Approach |
-| ------ | ----------- | ---------- |
-| `full` | 800×480 | Summary header (counts by status) + detailed delivery list with latest event, location, and ETA |
-| `half_vertical` | 400×480 | Delivery list, compact rows, no summary header |
-| `half_horizontal` | 800×240 | Single-line delivery rows, status + description + ETA |
-| `quadrant` | 400×240 | Delivery count + next arriving package only |
+| View              | Dimensions | Approach                                                                                        |
+| ----------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| `full`            | 800×480    | Summary header (counts by status) + detailed delivery list with latest event, location, and ETA |
+| `half_vertical`   | 400×480    | Delivery list, compact rows, no summary header                                                  |
+| `half_horizontal` | 800×240    | Single-line delivery rows, status + description + ETA                                           |
+| `quadrant`        | 400×240    | Delivery count + next arriving package only                                                     |
 
 ### Information hierarchy per delivery
 

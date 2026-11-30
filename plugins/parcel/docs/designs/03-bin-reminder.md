@@ -33,10 +33,10 @@ ReCollect request: `GET https://api.recollect.net/api/places/{recollect_place_id
 
 ### Contract (`shared.liquid` → views)
 
-| Variable | Shape | Meaning |
-| --- | --- | --- |
-| `bin_when` | `""`, `"tonight"`, `"today"` | Whether and how to show the reminder |
-| `bin_recycling` | bool | The next pickup includes Recycling |
+| Variable        | Shape                        | Meaning                              |
+| --------------- | ---------------------------- | ------------------------------------ |
+| `bin_when`      | `""`, `"tonight"`, `"today"` | Whether and how to show the reminder |
+| `bin_recycling` | bool                         | The next pickup includes Recycling   |
 
 Views render the `bin_row` template when `bin_when != ""`.
 

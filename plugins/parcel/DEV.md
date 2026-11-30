@@ -63,12 +63,12 @@ Scenario datasets live in `references/scenarios/` (gitignored, regenerable): `ge
 
 The trmnlp render route accepts device parameters directly — the whole device matrix is curl-able. Device classes, dimensions, and scale factors come from `https://trmnl.com/api/models`; trmnlp renders at the model's physical pixel dimensions and applies the Framework's logical sizing internally.
 
-| Target | screen_classes | dims (physical) | depth |
-| --- | --- | --- | --- |
-| OG 1-bit | `screen screen--1bit screen--og_png screen--md screen--density-1x` | 800×480 | 1 |
-| OG 2-bit | `screen screen--2bit screen--ogv2 screen--md screen--density-1x` | 800×480 | 2 |
-| X landscape | `screen screen--4bit screen--v2 screen--lg screen--density-2x` | 1872×1404 | 4 |
-| X portrait | X landscape + `screen--portrait` | 1404×1872 | 4 |
+| Target      | screen_classes                                                     | dims (physical) | depth |
+| ----------- | ------------------------------------------------------------------ | --------------- | ----- |
+| OG 1-bit    | `screen screen--1bit screen--og_png screen--md screen--density-1x` | 800×480         | 1     |
+| OG 2-bit    | `screen screen--2bit screen--ogv2 screen--md screen--density-1x`   | 800×480         | 2     |
+| X landscape | `screen screen--4bit screen--v2 screen--lg screen--density-2x`     | 1872×1404       | 4     |
+| X portrait  | X landscape + `screen--portrait`                                   | 1404×1872       | 4     |
 
 ```sh
 curl -s -G 'http://localhost:4567/render/full.png' \
@@ -90,7 +90,7 @@ mise x -- bundle exec trmnlp push -d plugins/parcel   # from repo root (--force 
 ## Linting
 
 ```sh
-mise run lint   # markdownlint on all Markdown files
+mise run lint   # Biome on all Markdown files
 ```
 
 ## Merge Variables
@@ -108,17 +108,17 @@ ReCollect (`IDX_1`, see `docs/designs/03-bin-reminder.md`):
 
 ### Status Codes
 
-| Code | Label |
-| --- | --- |
-| 0 | Delivered |
-| 1 | Frozen |
-| 2 | In Transit |
-| 3 | Pickup |
-| 4 | Out for Delivery |
-| 5 | Not Found |
-| 6 | Failed Attempt |
-| 7 | Exception |
-| 8 | Info Received |
+| Code | Label            |
+| ---- | ---------------- |
+| 0    | Delivered        |
+| 1    | Frozen           |
+| 2    | In Transit       |
+| 3    | Pickup           |
+| 4    | Out for Delivery |
+| 5    | Not Found        |
+| 6    | Failed Attempt   |
+| 7    | Exception        |
+| 8    | Info Received    |
 
 ### Edge Cases to Handle
 

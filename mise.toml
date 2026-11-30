@@ -20,9 +20,8 @@ enter = "mise bootstrap --yes --quiet"
 [tools]
 # trmnl_preview depends on trmnl-liquid, which requires Ruby >= 4.0
 ruby = "4.0.10"
-node = "26.13.1"
 hk = "2.14.0"
-"npm:markdownlint-cli2" = "0.24.2"
+biome = "2.6.9"
 
 [env]
 BUNDLE_FROZEN = "true"
@@ -47,8 +46,13 @@ description = "Lint"
 depends = ["lint:*"]
 
 [tasks."lint:markdown"]
-description = "Lint Markdown"
-run = "markdownlint-cli2 '**/*.md'"
+description = "Check Markdown with Biome"
+run = "biome check"
+
+# Outside the `lint:` group: `lint` expands `lint:*`, and this rewrites files.
+[tasks.fix]
+description = "Format Markdown with Biome"
+run = "biome check --write"
 
 # Renovate's tasks run under MISE_ENV=renovate, whose mise.renovate.toml overlays Renovate and the
 # Node it supports, so its install stays out of every bootstrap and mise both installs and runs it

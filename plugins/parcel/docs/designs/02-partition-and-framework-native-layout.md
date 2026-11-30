@@ -36,14 +36,14 @@ Rather than patch the filter, this design fixes the partition architecture and t
 
 Computed once, before any view markup. All values are strings/ints because Liquid cannot build object arrays; index lists are comma-joined strings split into arrays.
 
-| Variable | Shape | Meaning |
-| --- | --- | --- |
-| `today_indices_arr` | array of index strings | Deliveries in the Today bucket (status 4, status 3, or expected today while active) |
-| `upcoming_indices_arr` | array of index strings | Active, non-today deliveries, sorted by `date_expected` ascending; date-less last in API order |
-| `delivered_indices_arr` | array of index strings | Status 0 deliveries |
-| `hero_idx` | int, −1 if none | The promoted delivery, already **removed** from its source bucket's array |
-| `all_arrived` | bool | Every delivery is Delivered (no hero promoted) |
-| `now_epoch`, per-row day math | ints | Unchanged from v1 |
+| Variable                      | Shape                  | Meaning                                                                                        |
+| ----------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `today_indices_arr`           | array of index strings | Deliveries in the Today bucket (status 4, status 3, or expected today while active)            |
+| `upcoming_indices_arr`        | array of index strings | Active, non-today deliveries, sorted by `date_expected` ascending; date-less last in API order |
+| `delivered_indices_arr`       | array of index strings | Status 0 deliveries                                                                            |
+| `hero_idx`                    | int, −1 if none        | The promoted delivery, already **removed** from its source bucket's array                      |
+| `all_arrived`                 | bool                   | Every delivery is Delivered (no hero promoted)                                                 |
+| `now_epoch`, per-row day math | ints                   | Unchanged from v1                                                                              |
 
 Invariants the contract guarantees:
 
@@ -60,17 +60,17 @@ Invariants the contract guarantees:
 
 Same four liquid views everywhere; differences are responsive prefixes only.
 
-| Device | Prefixes active | Full-view differences |
-| --- | --- | --- |
-| TRMNL OG | `md:`, `1bit:` | Baseline: two-panel (hero/today + delivered left, upcoming right), dithered dimming |
-| TRMNL X landscape | `lg:`, `4bit:` | Larger type tiers, latest-event line on manifest rows, 2-column upcoming (`data-overflow-max-cols-lg="2"`), solid-gray dimming |
-| TRMNL X portrait | `lg:`, `portrait:`, `4bit:` | Hero stacked above manifest (`portrait:` layout variants), single manifest column |
+| Device            | Prefixes active             | Full-view differences                                                                                                          |
+| ----------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| TRMNL OG          | `md:`, `1bit:`              | Baseline: two-panel (hero/today + delivered left, upcoming right), dithered dimming                                            |
+| TRMNL X landscape | `lg:`, `4bit:`              | Larger type tiers, latest-event line on manifest rows, 2-column upcoming (`data-overflow-max-cols-lg="2"`), solid-gray dimming |
+| TRMNL X portrait  | `lg:`, `portrait:`, `4bit:` | Hero stacked above manifest (`portrait:` layout variants), single manifest column                                              |
 
 ## Design Decisions
 
 ### 1. Exactly-once partition, computed centrally
 
-Bucket membership and hero selection move entirely into `shared.liquid`. The hero is promoted *out* of its bucket at partition time, so no view can double-render it. This is the root-cause fix: the bug existed because exclusion was a per-view responsibility. Consequence: adding a view or changing a bucket rule touches one file.
+Bucket membership and hero selection move entirely into `shared.liquid`. The hero is promoted _out_ of its bucket at partition time, so no view can double-render it. This is the root-cause fix: the bug existed because exclusion was a per-view responsibility. Consequence: adding a view or changing a bucket rule touches one file.
 
 ### 2. Hero precedence: today > attention > soonest
 
@@ -137,14 +137,14 @@ Executed as a coordinated agent workflow with the orchestrator (this session) as
 
 Render verification protocol (used throughout): `mise run dev`, trmnlp preview in **PNG mode**, device picker set to TRMNL OG (1-bit, 800×480) and TRMNL X (4-bit, 1872×1404, landscape and portrait), screenshots via browser automation. Scenario datasets are swapped into `references/parcel_response.json` and re-polled:
 
-| Scenario | Purpose |
-| --- | --- |
-| `full-dataset` (current 8-delivery mix) | General layout, all buckets populated |
-| `no-today` | Bug 1 repro: hero drawn from Upcoming must not duplicate |
-| `all-delivered` | Bug 2 repro: All-Arrived State |
-| `overdue-mix` (late + late-gone-out-for-delivery) | Late marker, marker persistence across promotion |
-| `missing-dates` | Sort fallback, `!` indicator, date-less hero fallback |
-| `single` / `empty` / `error` | Degenerate states unchanged |
+| Scenario                                          | Purpose                                                  |
+| ------------------------------------------------- | -------------------------------------------------------- |
+| `full-dataset` (current 8-delivery mix)           | General layout, all buckets populated                    |
+| `no-today`                                        | Bug 1 repro: hero drawn from Upcoming must not duplicate |
+| `all-delivered`                                   | Bug 2 repro: All-Arrived State                           |
+| `overdue-mix` (late + late-gone-out-for-delivery) | Late marker, marker persistence across promotion         |
+| `missing-dates`                                   | Sort fallback, `!` indicator, date-less hero fallback    |
+| `single` / `empty` / `error`                      | Degenerate states unchanged                              |
 
 - [ ] Phase 0: Tooling and baselines (orchestrator)
   - Goal: Working PNG render pipeline and captured v1 baselines for every scenario.
