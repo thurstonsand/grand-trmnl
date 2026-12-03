@@ -27,7 +27,8 @@ if [[ ! -x "$mise_bin" ]]; then
   echo "==> Install mise"
   curl -fsSL https://mise.run | MISE_INSTALL_PATH="$mise_bin" MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=3d sh
 else
-  echo "==> mise already installed"
+  echo "==> Update mise"
+  MISE_SELF_UPDATE_MINIMUM_RELEASE_AGE=3d "$mise_bin" self-update --yes
 fi
 
 profile_marker="# grand-trmnl mise activation"
