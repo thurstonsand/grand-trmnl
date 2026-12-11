@@ -62,7 +62,7 @@ GEM
       strscan (>= 3.1.1)
     logger (1.7.0)
     matrix (0.4.3)
-    mini_magick (5.4.0)
+    mini_magick (5.4.1)
       logger
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
@@ -178,7 +178,7 @@ GEM
       redcarpet (~> 3.6)
       rqrcode (~> 3.2)
       tzinfo (~> 2.0)
-    trmnl_preview (0.35.0)
+    trmnl_preview (0.35.1)
       activesupport (~> 8.0)
       capybara (~> 3.40)
       cgi (~> 0.5)
@@ -226,7 +226,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
-  trmnl_preview (= 0.35.0)
+  trmnl_preview (= 0.35.1)
 
 CHECKSUMS
   activesupport (8.1.4.1) sha256=16ac4f341ca65c85a1fcdb8ac73f68891aae9e3c4a6f9c3a27daed8b00017ed7
@@ -256,7 +256,7 @@ CHECKSUMS
   liquid (5.14.0) sha256=e1020c2b2ee58c7a4d3bfdc7a331537bd27a783353748bff0bf27c6ac0c17065
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   matrix (0.4.3) sha256=a0d5ab7ddcc1973ff690ab361b67f359acbb16958d1dc072b8b956a286564c5b
-  mini_magick (5.4.0) sha256=f120af581d9ed4ec52c57f35a67a605d112bb1d8f582d1415b147fda42d11d78
+  mini_magick (5.4.1) sha256=4f47de71c7aa285f37568c4742a586f467dc4df14d6a889ba344fae031a55cb2
   mini_mime (1.1.5) sha256=8681b7e2e4215f2a159f9400b5816d85e9d8c6c6b491e96a12797e798f8bccef
   mini_portile2 (2.8.9) sha256=0cd7c7f824e010c072e33f68bc02d85a00aeb6fce05bb4819c03dfd3c140c289
   minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
@@ -315,7 +315,7 @@ CHECKSUMS
   tilt (2.10.0) sha256=b8c832e193e7e1c70a05d1c7154702499982d383c510c89d53127be468bba4f7
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
   trmnl-liquid (0.8.2) sha256=ad47dc74afed5e2dffedee35928739950e6435584e004d340e48428860b25232
-  trmnl_preview (0.35.0) sha256=0c2ff57efb0d1e457756f661271ad78b9972b36147138057c23b480a7a47278e
+  trmnl_preview (0.35.1) sha256=63cec661d16504636656cab9f7c683fb047fd27b81c499c45d366c5605eb489f
   tzinfo (2.0.6) sha256=8daf828cc77bcf7d63b0e3bdb6caa47e2272dcfaf4fbfe46f8c3a9df087a829b
   tzinfo-data (1.2026.6) sha256=fefda3d5a0f26730d7464f2853ceb021cb2eb1f1f504da2108ea1ce5d5309670
   uri (1.1.2) sha256=89292e98eabbef6248b0a0ed5e7e398e152f83f17560023a6d94a7f492b169fb
