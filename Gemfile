@@ -1,3 +1,3 @@
 source "https://rubygems.org", cooldown: 3
 
-gem "trmnl_preview", "0.35.2"
+gem "trmnl_preview", "0.35.3"
