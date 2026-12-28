@@ -9,13 +9,6 @@ mise trust
 mise bootstrap --yes
 ```
 
-## TRMNL MCP and trmnlp
-
-The `trmnl-development` agent skill connects to TRMNL's remote MCP server when `TRMNL_MCP_API_KEY` is present. MCP complements rather than replaces trmnlp:
-
-- **MCP** inspects hosted merge variables, plugin health and logs, remote markup, recipes, and TRMNL design references. It can also update hosted markup and settings.
-- **trmnlp** owns source-controlled local development: serving, polling fixtures, device-accurate PNG rendering, and explicit push/pull operations.
-
 ## Project Structure
 
 ```text
@@ -137,14 +130,5 @@ ReCollect (`IDX_1`, see `docs/designs/03-bin-reminder.md`):
 - **Active titles wrap; delivered titles clamp to one line.** Overflow accounts for each row's rendered height.
 - **Polling headers go to every polling URL**, so ReCollect also receives the Parcel `api-key` header. It ignores it.
 - **The render route takes TRMNL X's physical resolution** (1872×1404 landscape) while Framework classes retain its 1040×780 logical geometry and 1.8 pixel ratio.
-
-## TRMNL-Specific Best Practices
-
-1. Design for all four TRMNL view sizes: `full`, `half_horizontal`, `half_vertical`, and `quadrant`.
-2. Respect the fixed TRMNL structure: a `.layout` container and optional `.title_bar`.
-3. Prefer strong information hierarchy over density; e-paper works best when the answer is obvious.
-4. Style with framework primitives (`value--*`, `title--*`, `label`, `description`, `gap--*`) so responsive prefixes (`lg:`, `portrait:`, bit-depth) can adapt one markup set across devices; custom px CSS is invisible to them.
-5. Favor black/white contrast and intentional dither rather than faux-color thinking.
-6. Assume refresh happens on the scale of minutes, so the interface should feel ambient rather than live.
-7. Omit low-value metadata unless it materially improves the glance experience.
-8. Test every layout independently; mashup-sized variants are first-class, not afterthoughts.
+- **Firefox can clamp viewports narrower than about 500 px.** For narrow views, use the device PNG route rather than a direct browser screenshot.
+- **Local Firefox has dropped overflow rows or counters under load and ignored `clamp--N` and `data-clamp` where hosted Chromium applied them.** Compare the hosted screenshot before drawing conclusions from a local mismatch. On OG 1-bit, `.divider` can dither into a thick band; use a solid 2 px border when the overflow engine does not need to manage the divider.

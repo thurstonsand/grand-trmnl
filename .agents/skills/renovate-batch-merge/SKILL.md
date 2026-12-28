@@ -37,7 +37,7 @@ Done when every open update is authored into one commit on `main` and pushed.
 
 There is no CI in this repo. Run `mise bootstrap --yes`, `mise run lint`, and `mise run test`. When `Gemfile.lock` changes, verify the render pipeline with `mise run dev` and a device-accurate render per the plugin's DEV.md.
 
-On a trmnlp bump, check the renderer caveats in the `trmnl-development` skill. Update any caveat the new release changes.
+On a trmnlp bump, check the renderer caveats in the plugin's `DEV.md`. Update any caveat the new release changes.
 
 Done when the local gates pass. Fix a failure before reconciling.
 
