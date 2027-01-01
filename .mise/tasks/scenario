@@ -1,0 +1,130 @@
+#!/usr/bin/env ruby
+#MISE description="Render a synthetic Parcel scenario from the running preview"
+#USAGE long_about """
+#USAGE Load synthetic, date-relative fixtures into the running `mise run dev parcel` and render one PNG.
+#USAGE The preview keeps the scenario until its next poll; files in references/ are left as they were.
+#USAGE
+#USAGE Scenarios:
+#USAGE   mixed: one arrival today, upcoming, and delivered
+#USAGE   today: several arrivals today
+#USAGE   upcoming: nothing today
+#USAGE   delivered: everything arrived
+#USAGE   late: past their dates, one now out for delivery
+#USAGE   attention: an exception and a failed attempt
+#USAGE   dateless: no expected dates
+#USAGE   dense: 18 deliveries
+#USAGE   empty: no deliveries
+#USAGE   error: Parcel reports a failure
+#USAGE   bins: mixed, with the Bin Reminder: "today" before noon, "tonight" after
+#USAGE """
+#USAGE arg "<scenario>" {
+#USAGE   choices "mixed" "today" "upcoming" "delivered" "late" "attention" "dateless" "dense" "empty" "error" "bins"
+#USAGE }
+#USAGE arg "<view>" {
+#USAGE   choices "full" "half_horizontal" "half_vertical" "quadrant"
+#USAGE }
+#USAGE arg "<device>" {
+#USAGE   choices "og" "x" "x-portrait"
+#USAGE }
+#USAGE arg "<out>" help="PNG to write"
+
+require "date"
+require "fileutils"
+require "json"
+require "net/http"
+require "yaml"
+
+PLUGIN_DIR = "plugins/parcel"
+PREVIEW = "http://localhost:4567"
+X_CLASSES = "screen screen--4bit screen--v2 screen--lg screen--density-2x"
+DEVICES = {
+  "og" => { screen_classes: "screen screen--1bit screen--og_png screen--md screen--density-1x", width: 800, height: 480, color_depth: 1 },
+  "x" => { screen_classes: X_CLASSES, width: 1872, height: 1404, color_depth: 4 },
+  "x-portrait" => { screen_classes: "#{X_CLASSES} screen--portrait", width: 1404, height: 1872, color_depth: 4 }
+}
+
+ENV["TZ"] = YAML.load_file("#{PLUGIN_DIR}/.trmnlp.yml").fetch("time_zone")
+TODAY = Date.today
+
+def delivery(description, status, due: nil, event: nil)
+  {
+    description:,
+    status_code: status,
+    carrier_code: "ups",
+    tracking_number: "TEST-#{description.upcase.tr(" ", "-")}",
+    date_expected: due && "#{TODAY + due} 00:00:00",
+    events: event ? [{ event:, date: TODAY.strftime("%A, %B %-d 9:00 AM"), location: "Springfield" }] : []
+  }.compact
+end
+
+def deliveries_for(scenario)
+  out_for_delivery = delivery("Field notebook", 4, due: 0, event: "Out for delivery")
+  batteries = delivery("Spare batteries", 2, due: 1, event: "Departed facility")
+  kettle = delivery("Copper kettle with a long wooden handle", 2, due: 3, event: "Arrived at facility")
+  label = delivery("Wall hooks", 8, due: 5)
+  lamp = delivery("Desk lamp", 0, due: 0, event: "Delivered")
+  socks = delivery("Wool socks", 0, due: -1, event: "Delivered")
+
+  case scenario
+  when "mixed", "bins" then [out_for_delivery, batteries, kettle, label, lamp, socks]
+  when "today"
+    [out_for_delivery, delivery("Tea sampler", 3, event: "Ready for pickup"),
+     delivery("Bike bell", 2, due: 0, event: "Arrived at facility"), batteries, kettle, lamp]
+  when "upcoming" then [kettle, label, batteries, lamp]
+  when "delivered" then [lamp, socks, delivery("Paper lantern", 0, due: -2, event: "Delivered")]
+  when "late"
+    [delivery("Garden trowel", 4, due: -2, event: "Out for delivery"),
+     delivery("Picture frame", 2, due: -1, event: "Delayed in transit"), batteries, lamp]
+  when "attention"
+    [batteries, delivery("Ceramic mug", 6, due: 1, event: "Delivery attempted"),
+     delivery("Floor mat", 7, due: 2, event: "Address needs review"), lamp]
+  when "dateless" then [delivery("Mystery box", 5), delivery("Poster tube", 2, event: "Departed facility"), lamp]
+  when "dense"
+    [out_for_delivery] +
+      (1..12).map { delivery("Upcoming parcel #{it} with a fairly long name", 2, due: it, event: "In transit") } +
+      (1..5).map { delivery("Delivered parcel #{it}", 0, due: -it, event: "Delivered") }
+  when "empty", "error" then []
+  end
+end
+
+def pickups
+  clock = JSON.parse(get("/data")).fetch("trmnl")
+  local = Time.at(clock["system"]["timestamp_utc"] + clock["user"]["utc_offset"]).utc
+  day = local.hour < 12 ? local.to_date : local.to_date + 1
+  [{ day: day.iso8601, flags: %w[Garbage Recycling].map { { name: it, event_type: "pickup" } } }]
+end
+
+def get(path, params = {})
+  uri = URI("#{PREVIEW}#{path}")
+  uri.query = URI.encode_www_form(params)
+  response = Net::HTTP.get_response(uri)
+  abort "GET #{uri} returned #{response.code}: #{response.body}" if response.code.to_i >= 400
+  response.body
+rescue Errno::ECONNREFUSED
+  abort "No preview at #{PREVIEW}. Start one with: mise run dev parcel"
+end
+
+# The preview only reads polled files, so the fixtures borrow their paths for one poll.
+def poll(fixtures)
+  paths = fixtures.transform_keys { "#{PLUGIN_DIR}/references/#{it}" }
+  originals = paths.keys.to_h { [it, File.exist?(it) ? File.binread(it) : nil] }
+  FileUtils.mkdir_p "#{PLUGIN_DIR}/references"
+  paths.each { |path, data| File.write(path, JSON.generate(data)) }
+  get "/poll"
+ensure
+  originals&.each { |path, body| body ? File.binwrite(path, body) : FileUtils.rm_f(path) }
+end
+
+# Runs share one preview, so each holds it until its PNG is written.
+LOCK = File.open(__FILE__)
+LOCK.flock(File::LOCK_EX)
+
+scenario, view, device, out = ARGV
+parcel = scenario == "error" ? { success: false, error_message: "Parcel is unavailable" } : { success: true, deliveries: deliveries_for(scenario) }
+recollect = { events: scenario == "bins" ? pickups : [] }
+
+poll("parcel_response.json" => parcel, "recollect_response.json" => recollect)
+loaded = JSON.parse(get("/data")).values_at("IDX_0", "IDX_1")
+abort "The preview did not load the fixtures. Is it running `mise run dev parcel`?" unless loaded == JSON.parse(JSON.generate([parcel, recollect]))
+
+File.binwrite File.expand_path(out, ENV.fetch("MISE_ORIGINAL_CWD")), get("/render/#{view}.png", DEVICES.fetch(device))

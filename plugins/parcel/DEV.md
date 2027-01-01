@@ -33,7 +33,7 @@ curl -fsSLG "https://api.recollect.net/api/places/$RECOLLECT_PLACE_ID/services/1
 
 The Bin Reminder depends on the time of day, so preview its window by pinning the clock in `.trmnlp.yml` under `variables.trmnl`: `system.timestamp_utc` (epoch seconds) and `user.utc_offset` (seconds, e.g. `-14400` for EDT).
 
-Scenario datasets live in `references/scenarios/` (gitignored, regenerable): `generate.py` writes date-relative fixtures for every state — today/upcoming mixes, all-delivered, overdue, attention, missing dates, dense (18-delivery stress), empty, error — and `render.sh <scenario> <view> <og|x|x-portrait> <out.png>` does the swap + poll + device-accurate render in one step.
+`mise run scenario <scenario> <view> <og|x|x-portrait> <out.png>` loads synthetic, date-relative fixtures into the running preview and renders one device-accurate PNG. Run it with `--help` for the scenarios.
 
 ## Device-Accurate PNG Renders
 
@@ -63,12 +63,6 @@ mise x -- bundle exec trmnlp push -d plugins/parcel   # from repo root (--force 
 
 `src/settings.yml` must keep its `id:` — without it, push creates a new plugin instead of updating.
 
-## Linting
-
-```sh
-mise run lint   # Biome on all Markdown files
-```
-
 ## Merge Variables
 
 Two polling URLs, so responses are namespaced: `IDX_0` is Parcel, `IDX_1` is ReCollect. `shared.liquid` re-assigns `success`, `error_message`, and `deliveries` from `IDX_0`; everything downstream reads those. Parcel key fields:
@@ -81,29 +75,6 @@ ReCollect (`IDX_1`, see `docs/designs/03-bin-reminder.md`):
 
 - `events[].day` — pickup date, `YYYY-MM-DD`
 - `events[].flags[]` — `event_type == "pickup"` flags name a stream (`Garbage`, `Recycling`); holiday events carry a `holiday` flag with no `event_type`
-
-### Status Codes
-
-| Code | Label            |
-| ---- | ---------------- |
-| 0    | Delivered        |
-| 1    | Frozen           |
-| 2    | In Transit       |
-| 3    | Pickup           |
-| 4    | Out for Delivery |
-| 5    | Not Found        |
-| 6    | Failed Attempt   |
-| 7    | Exception        |
-| 8    | Info Received    |
-
-### Edge Cases to Handle
-
-- `success` false → display `error_message`
-- `deliveries` empty → "No deliveries" message
-- `date_expected` missing → hide ETA
-- `events` empty → hide latest event
-- `events[0].location` missing → hide location
-- `IDX_1.events` missing (ReCollect down) → no Bin Reminder
 
 ## Gotchas
 
