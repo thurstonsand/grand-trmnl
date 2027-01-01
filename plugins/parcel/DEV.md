@@ -9,23 +9,6 @@ mise trust
 mise bootstrap --yes
 ```
 
-## Project Structure
-
-```text
-src/
-  full.liquid            # 800×480 — summary header + detailed delivery list
-  half_horizontal.liquid # 800×240 — single-line delivery rows
-  half_vertical.liquid   # 400×480 — compact delivery list, no header
-  quadrant.liquid        # 400×240 — count + next arriving package
-  shared.liquid          # Partition preprocessing + reusable partials
-  settings.yml           # Plugin config (polling strategy, form fields)
-references/
-  parcel_response.json   # Dummy Parcel API response for local preview
-  recollect_response.json # ReCollect pickup schedule for local preview
-docs/designs/            # Design docs (numbered, historical artifacts)
-.trmnlp.yml              # Local dev overrides (polling URL, custom fields, variables)
-```
-
 ## Local Preview
 
 ```sh
