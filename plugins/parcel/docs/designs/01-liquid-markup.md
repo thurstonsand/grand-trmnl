@@ -19,16 +19,16 @@ The polling strategy delivers the Parcel API response directly as merge variable
   "deliveries": [
     {
       "carrier_code": "amzlus",
-      "description": "Simplehuman Brass Stainless Steel Pump",
+      "description": "Field notebook",
       "status_code": 2,
-      "tracking_number": "112-1641651-6290612",
-      "extra_information": "P48GRJgDG",
+      "tracking_number": "TEST-FIELD-NOTEBOOK",
+      "extra_information": "TEST-EXTRA",
       "date_expected": "2026-03-05 00:00:00",
       "events": [
         {
           "event": "Package arrived at an Amazon facility.",
           "date": "Tuesday, March 3 4:39 PM",
-          "location": "Erlanger, KY US"
+          "location": "Springfield"
         }
       ]
     }
