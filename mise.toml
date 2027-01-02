@@ -19,7 +19,7 @@ enter = "mise bootstrap --yes --quiet"
 
 [tools]
 # trmnl_preview depends on trmnl-liquid, which requires Ruby >= 4.0
-ruby = "4.0.10"
+ruby = "4.1.0"
 hk = "2.18.0"
 biome = "2.6.12"
 
